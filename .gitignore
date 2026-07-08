@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.deps/
+.webdeps/
+
+# Frontend
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+
+# Runtime and secrets
+.env
+.env.*
+!.env.example
+
+# Generated artifacts / paper deliverables
+outputs/
+paper/
+*.pdf
+*Zone.Identifier
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

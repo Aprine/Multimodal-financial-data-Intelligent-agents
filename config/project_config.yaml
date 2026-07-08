@@ -1,0 +1,112 @@
+project:
+  name: option_pricing_numerical_methods
+  ticker: AAPL
+  random_seed: 42
+  trading_days_per_year: 252
+
+paths:
+  stock_history_csv: data/raw/AAPL/stock/history_daily.csv
+  stock_history_stooq_csv: data/raw/AAPL/stock/history_daily_stooq.csv
+  options_dir: data/raw/AAPL/options
+  rates_csv: data/raw/macro/us10y.csv
+  processed_dir: data/processed
+  figures_dir: outputs/figures
+  tables_dir: outputs/tables
+  logs_dir: outputs/logs
+
+preprocessing:
+  date_column: Date
+  price_column: Close
+  required_columns:
+    - Date
+    - Close
+  preferred_columns:
+    - Date
+    - Open
+    - High
+    - Low
+    - Close
+    - Adj Close
+    - Volume
+  min_trading_days: 8000
+  clean_stock_output: data/processed/AAPL_clean_daily.csv
+
+plots:
+  histogram_bins: 120
+  tail_quantile: 0.10
+  min_tail_points: 5
+  price_figure: outputs/figures/stock_price.png
+  returns_figure: outputs/figures/daily_returns.png
+  histogram_figure: outputs/figures/returns_histogram.png
+  log_linear_tail_figure: outputs/figures/returns_log_linear_tail.png
+  tail_slope_table: outputs/tables/return_tail_slopes.csv
+
+volatility:
+  sma_window: 90
+  ema_lambda: 0.94
+  garch_window: 90
+  annualization_factor: 252
+  spot_volatility_table: outputs/tables/spot_volatility_test_days.csv
+  full_volatility_output: data/processed/AAPL_volatility_daily.csv
+
+risk_free_rate:
+  source: csv
+  fixed_annual_rate: 0.045
+  csv_date_column: Date
+  csv_rate_column: Rate
+  rate_is_percent: true
+
+calendar:
+  market_holidays:
+    - 2026-05-25
+
+options:
+  option_data_mode: market_csv
+  fallback_mode: synthetic_for_pipeline_validation
+  options_price_csv_pattern: data/raw/AAPL/options/aapl_options_yahoo_20260618_selected_long.csv
+  expected_columns:
+    - Date
+    - Expiration
+    - OptionType
+    - Strike
+    - Last
+  accepted_price_columns:
+    - Mid
+    - Last
+    - Close
+    - Mark
+    - BidAskMid
+  target_maturity_trading_days: 20
+  test_days: 10
+  strikes_per_option_type: 5
+  moneyness_grid:
+    - 0.90
+    - 0.95
+    - 1.00
+    - 1.05
+    - 1.10
+  selected_strikes_output: outputs/tables/selected_option_strikes.csv
+
+pricing:
+  methods:
+    - bsm
+    - mc_closed_form
+    - euler_maruyama
+    - milstein
+  volatility_models:
+    - sma
+    - ema
+    - garch
+  monte_carlo_paths: 100000
+  euler_step_size: 0.01
+  milstein_step_size: 0.01
+  antithetic_variates: true
+  min_price: 0.0
+
+outputs:
+  call_results_table: outputs/tables/call_option_results.csv
+  put_results_table: outputs/tables/put_option_results.csv
+  method_comparison_table: outputs/tables/pricing_method_comparison.csv
+  rmse_summary_table: outputs/tables/rmse_summary.csv
+  analysis_report: outputs/tables/analysis_conclusions.txt
+  run_log: outputs/logs/pipeline.log
